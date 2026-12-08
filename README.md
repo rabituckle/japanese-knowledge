@@ -22,20 +22,20 @@ A structured, machine-readable, and human-friendly knowledge base for Japanese l
 
 ## 2. Core Data Rules
 
-1. **No Romaji Policy:** All Japanese entries must strictly use Kana (Hiragana/Katakana) or Kanji.
+1. **Japanese Script & Romaji Policy:** All Japanese display entries (`study`, `kanji`, `examples`) must strictly use Kana (Hiragana/Katakana) or Kanji. Romaji is strictly reserved for the dedicated `vocabulary[].reading` field (using standard Wapuro/Hepburn typing format, e.g., `ou`, `aa`) for app indexing, search, and typing drills.
 2. **Lesson Title Convention:** Use the official Japanese lesson title or core phrase directly from the textbook (e.g., `"ここは どこですか"`).
 3. **Progressive `study` Field:** The `study` field represents the exact written form you are required to memorize at that lesson's stage (e.g., Kana in earlier lessons, Kanji immediately when learned in the current or prior lessons).
 4. **Strict Vocabulary vs. Kanji Separation (No Redundancy):**
-   - Only include words from the lesson's official vocabulary list (plus personal supplemental vocabulary) inside `vocabulary`.
-   - **Do NOT duplicate** words that appear exclusively as illustrative examples in the `kanji` section (`kanji[].examples`) into `vocabulary`.
+  - Only include words from the lesson's official vocabulary list (plus personal supplemental vocabulary) inside `vocabulary`.
+  - **Do NOT duplicate** words that appear exclusively as illustrative examples in the `kanji` section (`kanji[].examples`) into `vocabulary`.
 5. **Append-Only Kanji Upgrade Rule:**
-   - **Never overwrite** past lesson files when you learn new Kanji.
-   - When a new lesson introduces Kanji characters belonging to a vocabulary word learned in an earlier lesson (e.g., `がっこう` learned in Lesson 3/4, and `校` learned in a later lesson), **append that word in its Kanji form (`学校`) to the `vocabulary` list of the new lesson**. This ensures spaced-repetition/quiz apps treat the Kanji upgrade as a new active study item without breaking historical progress.
+  - **Never overwrite** past lesson files when you learn new Kanji.
+  - When a new lesson introduces Kanji characters belonging to a vocabulary word learned in an earlier lesson (e.g., `がっこう` learned in Lesson 3/4, and `校` learned in a later lesson), **append that word in its Kanji form (`学校`) to the `vocabulary` list of the new lesson**. This ensures spaced-repetition/quiz apps treat the Kanji upgrade as a new active study item without breaking historical progress.
 6. **Functional Grammar Consolidation (Patterns):**
-   - Consolidate textbook sentence variations into **functional grammar patterns** centered on particle usage, word roles, and interrogatives (e.g., merging affirmative and interrogative forms into a single `です(か)` pattern) rather than splitting repetitive word swaps into separate entries.
-   - Store all corresponding textbook example sentences inside the `patterns[].examples` array.
+  - Consolidate textbook sentence variations into **functional grammar patterns** centered on particle usage, word roles, and interrogatives (e.g., merging affirmative and interrogative forms into a single `です(か)` pattern) rather than splitting repetitive word swaps into separate entries.
+  - Store all corresponding textbook example sentences inside the `patterns[].examples` array.
 7. **Rule-Based Notes (Markdown Body):**
-   - Document phonetic shifts, counters, or grammar nuances using **general formulas and exception rules** rather than exhaustive enumeration lists.
+  - Document phonetic shifts, counters, or grammar nuances using **general formulas and exception rules** rather than exhaustive enumeration lists.
 
 ---
 
@@ -52,14 +52,17 @@ updated_at: "2026-12-08"
 vocabulary:
   - id: 1
     study: "ここ"
+    reading: "koko"
     kanji: null
     meaning: "Chỗ này"
   - id: 2
     study: "がっこう"
+    reading: "gakkou"
     kanji: "学校"
     meaning: "Trường học"
   - id: 3
     study: "入口"
+    reading: "iriguchi"
     kanji: "入口"
     meaning: "Lối vào"
 
@@ -130,6 +133,7 @@ patterns:
 | :--- | :--- | :--- |
 | `id` | `integer` | Sequential index within the lesson (`1, 2, 3...`). |
 | `study` | `string` | Target written form for current study & testing (Kana or Kanji). |
+| `reading` | `string` | Standard Romaji pronunciation/typing key (e.g., `gakkou`, `iriguchi`). |
 | `kanji` | `string \| null` | Full standard Kanji form of the word (use `null` if none exists). |
 | `meaning` | `string` | Vietnamese definition. |
 
@@ -161,5 +165,5 @@ patterns:
 When building an application on top of this repository:
 - **JavaScript / TypeScript:** Use `gray-matter` to split the YAML frontmatter (`data`) and Markdown body (`content`).
 - **Python:** Use `python-frontmatter` (`post = frontmatter.load("lesson-04.md")`) to access `post["vocabulary"]`, `post["kanji"]`, `post["patterns"]`, and `post.content`.
-- **Flashcard / Typing Mode:** Query `vocabulary[].study` as the prompt/answer key and `vocabulary[].meaning` as the Vietnamese cue.
+- **Flashcard / Typing Mode:** Query `vocabulary[].study` as the prompt/answer key, `vocabulary[].reading` for Romaji typing validation or pronunciation hints, and `vocabulary[].meaning` as the Vietnamese cue.
 - **Grammar Drill Mode:** Iterate through `patterns[].examples` to test sentence translation or fill-in-the-blank particle exercises.
